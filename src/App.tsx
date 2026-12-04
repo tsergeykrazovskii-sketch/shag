@@ -221,11 +221,13 @@ function App() {
             <Reveal direction="left">
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-br from-emerald-500/20 to-amber-500/20 rounded-3xl blur-2xl" />
-                <div className="relative aspect-square rounded-2xl overflow-hidden border border-white/10">
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10">
                   <img
-                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=800&fit=crop&crop=face&q=80"
+                    src="/images/margarita.webp"
                     alt="Маргарита — B2B Content Strategist"
-                    className="w-full h-full object-cover"
+                    width={848}
+                    height={1264}
+                    className="w-full h-full object-cover object-[50%_20%]"
                   />
                 </div>
                 <div className="absolute -bottom-4 -right-4 sm:-bottom-6 sm:-right-6 bg-gradient-to-br from-emerald-500 to-amber-500 rounded-2xl p-4 sm:p-5 shadow-2xl shadow-emerald-500/20">
