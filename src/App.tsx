@@ -46,7 +46,6 @@ function App() {
     { label: 'Обо мне', id: 'about' },
     { label: 'Услуги', id: 'services' },
     { label: 'Портфолио', id: 'portfolio' },
-    { label: 'Отзывы', id: 'reviews' },
     { label: 'Контакты', id: 'contacts' },
   ];
 
@@ -395,96 +394,6 @@ function App() {
 
       {/* ═══════ PORTFOLIO ═══════ */}
       <PortfolioSection />
-
-      {/* ═══════ REVIEWS ═══════ */}
-      <section id="reviews" className="relative py-20 sm:py-28 px-4 sm:px-6">
-        <FloatingShapes />
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <Parallax speed={0.1} className="text-center mb-12 sm:mb-16 md:mb-20">
-            <Reveal direction="up">
-              <p className="text-emerald-400 text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">Отзывы</p>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mb-4">
-                Что говорят{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">клиенты</span>
-              </h2>
-              <p className="text-gray-400 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-                Результаты работы с технологическими и экспертными компаниями
-              </p>
-            </Reveal>
-          </Parallax>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
-            <Reveal delay={0} direction="left">
-              <TiltCard className="h-full">
-                <div className="group relative h-full p-5 sm:p-6 md:p-7 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.14] transition-all duration-500">
-                  <div className="absolute top-4 right-5 text-5xl sm:text-6xl font-serif text-white/[0.04] leading-none select-none">"</div>
-                  <div className="flex items-center gap-0.5 mb-3 sm:mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <svg key={j} className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Маргарита помогла нам выстроить контент-стратегию для SaaS-продукта. Она не&nbsp;просто пишет тексты&nbsp;— она погружается в&nbsp;продукт, находит ключевые смыслы и&nbsp;упаковывает их&nbsp;так, что даже сложные технические вещи становятся понятными.»</p>
-                  <div className="flex items-center gap-3">
-                    <img src="/images/reviews/alexey.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
-                    <div>
-                      <p className="font-semibold text-sm">Алексей К.</p>
-                      <p className="text-gray-500 text-xs">CMO, SaaS-компания</p>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </Reveal>
-
-            <Reveal delay={120} direction="up">
-              <TiltCard className="h-full">
-                <div className="group relative h-full p-5 sm:p-6 md:p-7 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.14] transition-all duration-500">
-                  <div className="absolute top-4 right-5 text-5xl sm:text-6xl font-serif text-white/[0.04] leading-none select-none">"</div>
-                  <div className="flex items-center gap-0.5 mb-3 sm:mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <svg key={j} className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Работали с&nbsp;Маргаритой над серией кейсов и&nbsp;аналитических статей для BI-направления. Результат превзошёл ожидания: материалы используют и&nbsp;маркетинг, и&nbsp;продажи, и&nbsp;даже продукт. Она умеет говорить на&nbsp;языке разных аудиторий.»</p>
-                  <div className="flex items-center gap-3">
-                    <img src="/images/reviews/dmitry.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
-                    <div>
-                      <p className="font-semibold text-sm">Дмитрий М.</p>
-                      <p className="text-gray-500 text-xs">Head of Marketing, BI/DWH</p>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </Reveal>
-
-            <Reveal delay={240} direction="right">
-              <TiltCard className="h-full">
-                <div className="group relative h-full p-5 sm:p-6 md:p-7 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-white/[0.14] transition-all duration-500">
-                  <div className="absolute top-4 right-5 text-5xl sm:text-6xl font-serif text-white/[0.04] leading-none select-none">"</div>
-                  <div className="flex items-center gap-0.5 mb-3 sm:mb-4">
-                    {[...Array(5)].map((_, j) => (
-                      <svg key={j} className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Маргарита разработала для нас ABM-материалы под ключевых клиентов. Персонализация на&nbsp;высшем уровне: каждый документ учитывает специфику бизнеса адресата. Конверсия на&nbsp;встречах выросла значительно.»</p>
-                  <div className="flex items-center gap-3">
-                    <img src="/images/reviews/elena.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
-                    <div>
-                      <p className="font-semibold text-sm">Елена С.</p>
-                      <p className="text-gray-500 text-xs">Sales Director, Custom Dev</p>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </Reveal>
-          </div>
-        </div>
-      </section>
 
       {/* ═══════ FAQ ═══════ */}
       <section id="faq" className="relative py-20 sm:py-28 px-4 sm:px-6">
