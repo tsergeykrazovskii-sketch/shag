@@ -204,9 +204,9 @@ function App() {
             <Reveal delay={300} direction="up">
               <div className="text-center">
                 <div className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400">
-                  360°
+                  <Counter target={10} suffix="+" />
                 </div>
-                <p className="text-xs sm:text-sm md:text-base text-gray-500 mt-2">От стратегии до реализации</p>
+                <p className="text-xs sm:text-sm md:text-base text-gray-500 mt-2">Форматов контента</p>
               </div>
             </Reveal>
           </div>
