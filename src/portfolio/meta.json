@@ -1,0 +1,62 @@
+{
+  "article-mdlp.pdf": {
+    "pages": 3,
+    "bytes": 156275,
+    "width": 800,
+    "height": 1132
+  },
+  "article-photo-recognition.pdf": {
+    "pages": 5,
+    "bytes": 189268,
+    "width": 800,
+    "height": 1132
+  },
+  "article-promo.pdf": {
+    "pages": 4,
+    "bytes": 236456,
+    "width": 800,
+    "height": 1132
+  },
+  "ics-it-booklet.pdf": {
+    "pages": 2,
+    "bytes": 1463464,
+    "width": 800,
+    "height": 571
+  },
+  "ics-it-notebook.jpg": {
+    "pages": null,
+    "bytes": 324307,
+    "width": 800,
+    "height": 1067
+  },
+  "quantumsoft-embedded.pdf": {
+    "pages": 4,
+    "bytes": 1074116,
+    "width": 800,
+    "height": 566
+  },
+  "quantumsoft-healthcare.pdf": {
+    "pages": 4,
+    "bytes": 4582856,
+    "width": 800,
+    "height": 566
+  },
+  "quantumsoft-portfolio.pdf": {
+    "pages": 9,
+    "bytes": 1251182,
+    "width": 800,
+    "height": 450
+  },
+  "quantumsoft-presentation-ru.pdf": {
+    "pages": 10,
+    "bytes": 550038,
+    "width": 800,
+    "height": 500
+  },
+  "sellout-bi.pdf": {
+    "pages": 8,
+    "bytes": 1580983,
+    "width": 800,
+    "height": 451
+  }
+}

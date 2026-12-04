@@ -1,180 +1,7 @@
-import { useState, useEffect, useRef, useCallback, type ReactNode, type CSSProperties } from 'react';
-
-/* ═══════════════════════════════════════════════════════
-   HOOKS
-   ═══════════════════════════════════════════════════════ */
-
-function useInView(threshold = 0.15) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, visible };
-}
-
-function useScrollY() {
-  const [y, setY] = useState(0);
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => { setY(window.scrollY); ticking = false; });
-        ticking = true;
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return y;
-}
-
-function useScrollProgress() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    let ticking = false;
-    const update = () => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, 1 - (rect.top + rect.height * 0.3) / vh));
-      setProgress(p);
-      ticking = false;
-    };
-    const onScroll = () => {
-      if (!ticking) { requestAnimationFrame(update); ticking = true; }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    update();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  return { ref, progress };
-}
-
-/* ═══════════════════════════════════════════════════════
-   ANIMATION COMPONENTS
-   ═══════════════════════════════════════════════════════ */
-
-type Direction = 'up' | 'down' | 'left' | 'right' | 'scale' | 'rotate';
-
-const initialStyles: Record<Direction, CSSProperties> = {
-  up:     { opacity: 0, transform: 'translateY(60px)' },
-  down:   { opacity: 0, transform: 'translateY(-60px)' },
-  left:   { opacity: 0, transform: 'translateX(-60px)' },
-  right:  { opacity: 0, transform: 'translateX(60px)' },
-  scale:  { opacity: 0, transform: 'scale(0.85)' },
-  rotate: { opacity: 0, transform: 'scale(0.85) rotate(-4deg)' },
-};
-
-const visibleStyle: CSSProperties = { opacity: 1, transform: 'translateY(0) translateX(0) scale(1) rotate(0deg)' };
-
-function Reveal({ children, className = '', delay = 0, direction = 'up', duration = 800 }: {
-  children: ReactNode; className?: string; delay?: number; direction?: Direction; duration?: number;
-}) {
-  const { ref, visible } = useInView(0.12);
-  return (
-    <div ref={ref} className={className} style={{
-      ...(visible ? visibleStyle : initialStyles[direction]),
-      transition: `all ${duration}ms cubic-bezier(.22,1,.36,1) ${delay}ms`,
-      willChange: 'transform, opacity',
-    }}>
-      {children}
-    </div>
-  );
-}
-
-function Parallax({ children, speed = 0.3, className = '' }: {
-  children: ReactNode; speed?: number; className?: string;
-}) {
-  const { ref, progress } = useScrollProgress();
-  const offset = (progress - 0.5) * speed * 200;
-  return (
-    <div ref={ref} className={className} style={{
-      transform: `translate3d(0, ${offset}px, 0)`,
-      willChange: 'transform',
-    }}>
-      {children}
-    </div>
-  );
-}
-
-function Counter({ target, suffix = '' }: { target: number; suffix?: string }) {
-  const { ref, visible } = useInView();
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!visible) return;
-    let start = 0;
-    const step = Math.ceil(target / 50);
-    const id = setInterval(() => {
-      start += step;
-      if (start >= target) { setCount(target); clearInterval(id); }
-      else setCount(start);
-    }, 25);
-    return () => clearInterval(id);
-  }, [visible, target]);
-  return <span ref={ref}>{count}{suffix}</span>;
-}
-
-function TextReveal({ text, className = '', innerClassName = '', delayBase = 0, style = {} }: {
-  text: string; className?: string; innerClassName?: string; delayBase?: number; style?: React.CSSProperties;
-}) {
-  const { ref, visible } = useInView(0.2);
-  const words = text.split(' ');
-  return (
-    <span ref={ref} className={className} aria-label={text}>
-      {words.map((word, i) => (
-        <span key={i} className="inline-block overflow-hidden mr-[0.25em]">
-          <span
-            className={`inline-block transition-transform duration-700 ease-out ${innerClassName}`}
-            style={{
-              transform: visible ? 'translateY(0)' : 'translateY(110%)',
-              transitionDelay: `${delayBase + i * 60}ms`,
-              ...style,
-            }}
-          >
-            {word}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function TiltCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState<CSSProperties>({});
-
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setStyle({
-      transform: `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`,
-      transition: 'transform 0.1s ease-out',
-    });
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    setStyle({ transform: 'perspective(800px) rotateY(0) rotateX(0) scale(1)', transition: 'transform 0.5s ease-out' });
-  }, []);
-
-  return (
-    <div ref={cardRef} className={className} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave} style={style}>
-      {children}
-    </div>
-  );
-}
+import { useState, type FormEvent } from 'react';
+import { useScrollY, Reveal, Parallax, Counter, TextReveal, TiltCard, FloatingShapes, ScrollProgressBar } from './components/motion';
+import LogoSVG from './components/LogoSVG';
+import PortfolioSection from './portfolio/PortfolioSection';
 
 function HeroBackground() {
   const scrollY = useScrollY();
@@ -193,83 +20,21 @@ function HeroBackground() {
   );
 }
 
-function FloatingShapes() {
-  const scrollY = useScrollY();
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-      <div className="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-emerald-500/10 blur-3xl"
-        style={{ transform: `translate3d(${Math.sin(scrollY * 0.002) * 30}px, ${scrollY * 0.08}px, 0)` }} />
-      <div className="absolute top-1/3 -right-32 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-amber-500/10 blur-3xl"
-        style={{ transform: `translate3d(${Math.cos(scrollY * 0.003) * 20}px, ${scrollY * -0.06}px, 0)` }} />
-      <div className="absolute bottom-0 left-1/4 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-emerald-600/5 blur-3xl"
-        style={{ transform: `translate3d(${Math.sin(scrollY * 0.004) * 25}px, ${scrollY * 0.04}px, 0)` }} />
-    </div>
-  );
-}
-
-function ScrollProgressBar() {
-  const scrollY = useScrollY();
-  const [maxScroll, setMaxScroll] = useState(1);
-  useEffect(() => {
-    const update = () => setMaxScroll(document.documentElement.scrollHeight - window.innerHeight);
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-  const pct = Math.min(100, (scrollY / maxScroll) * 100);
-  return (
-    <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] bg-transparent">
-      <div className="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-[width] duration-100"
-        style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════
-   LOGO SVG
-   ═══════════════════════════════════════════════════════ */
-
-function LogoSVG({ size = 36 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M4 22C4 22 8 14 18 14" stroke="url(#lg1)" strokeWidth="2.5" strokeLinecap="round"/>
-      <path d="M32 22C32 22 28 14 18 14" stroke="url(#lg2)" strokeWidth="2.5" strokeLinecap="round"/>
-      <line x1="4" y1="22" x2="32" y2="22" stroke="url(#lg3)" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="12" cy="18" r="1" fill="#10b981" opacity="0.8"/>
-      <circle cx="15" cy="16" r="0.8" fill="#10b981" opacity="0.6"/>
-      <circle cx="21" cy="16" r="0.8" fill="#f59e0b" opacity="0.6"/>
-      <circle cx="24" cy="18" r="1" fill="#f59e0b" opacity="0.8"/>
-      <line x1="10" y1="22" x2="10" y2="26" stroke="#10b981" strokeWidth="1.5" strokeLinecap="round"/>
-      <line x1="26" y1="22" x2="26" y2="26" stroke="#f59e0b" strokeWidth="1.5" strokeLinecap="round"/>
-      <defs>
-        <linearGradient id="lg1" x1="4" y1="18" x2="18" y2="18">
-          <stop offset="0%" stopColor="#10b981"/><stop offset="100%" stopColor="#14b8a6"/>
-        </linearGradient>
-        <linearGradient id="lg2" x1="18" y1="18" x2="32" y2="18">
-          <stop offset="0%" stopColor="#f59e0b"/><stop offset="100%" stopColor="#fbbf24"/>
-        </linearGradient>
-        <linearGradient id="lg3" x1="4" y1="22" x2="32" y2="22">
-          <stop offset="0%" stopColor="#10b981"/><stop offset="50%" stopColor="#14b8a6"/><stop offset="100%" stopColor="#f59e0b"/>
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════
    APP
    ═══════════════════════════════════════════════════════ */
 
 function App() {
-  const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
+  const emptyForm = { name: '', phone: '', message: '', consent: false };
+  const [formData, setFormData] = useState(emptyForm);
   const [submitted, setSubmitted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 4000);
-    setFormData({ name: '', phone: '', message: '' });
+    setFormData(emptyForm);
   };
 
   const scrollTo = (id: string) => {
@@ -280,6 +45,7 @@ function App() {
   const navLinks = [
     { label: 'Обо мне', id: 'about' },
     { label: 'Услуги', id: 'services' },
+    { label: 'Портфолио', id: 'portfolio' },
     { label: 'Отзывы', id: 'reviews' },
     { label: 'Контакты', id: 'contacts' },
   ];
@@ -300,7 +66,7 @@ function App() {
             <span className="text-lg font-bold tracking-tight hidden sm:inline">Маргарита</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6 lg:gap-8">
             {navLinks.map(l => (
               <button key={l.id} onClick={() => scrollTo(l.id)} className="text-sm text-gray-400 hover:text-white transition-colors relative group">
                 {l.label}
@@ -625,6 +391,9 @@ function App() {
         </div>
       </section>
 
+      {/* ═══════ PORTFOLIO ═══════ */}
+      <PortfolioSection />
+
       {/* ═══════ REVIEWS ═══════ */}
       <section id="reviews" className="relative py-20 sm:py-28 px-4 sm:px-6">
         <FloatingShapes />
@@ -656,9 +425,7 @@ function App() {
                   </div>
                   <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Маргарита помогла нам выстроить контент-стратегию для SaaS-продукта. Она не&nbsp;просто пишет тексты&nbsp;— она погружается в&nbsp;продукт, находит ключевые смыслы и&nbsp;упаковывает их&nbsp;так, что даже сложные технические вещи становятся понятными.»</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400/30 to-emerald-600/30 flex items-center justify-center shrink-0">
-                      <span className="text-emerald-300 font-bold text-sm">АК</span>
-                    </div>
+                    <img src="/images/reviews/alexey.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
                     <div>
                       <p className="font-semibold text-sm">Алексей К.</p>
                       <p className="text-gray-500 text-xs">CMO, SaaS-компания</p>
@@ -681,9 +448,7 @@ function App() {
                   </div>
                   <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Работали с&nbsp;Маргаритой над серией кейсов и&nbsp;аналитических статей для BI-направления. Результат превзошёл ожидания: материалы используют и&nbsp;маркетинг, и&nbsp;продажи, и&nbsp;даже продукт. Она умеет говорить на&nbsp;языке разных аудиторий.»</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400/30 to-amber-600/30 flex items-center justify-center shrink-0">
-                      <span className="text-amber-300 font-bold text-sm">ДМ</span>
-                    </div>
+                    <img src="/images/reviews/dmitry.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
                     <div>
                       <p className="font-semibold text-sm">Дмитрий М.</p>
                       <p className="text-gray-500 text-xs">Head of Marketing, BI/DWH</p>
@@ -706,9 +471,7 @@ function App() {
                   </div>
                   <p className="text-gray-300 leading-relaxed mb-5 sm:mb-6 text-sm sm:text-base">«Маргарита разработала для нас ABM-материалы под ключевых клиентов. Персонализация на&nbsp;высшем уровне: каждый документ учитывает специфику бизнеса адресата. Конверсия на&nbsp;встречах выросла значительно.»</p>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400/30 to-amber-400/30 flex items-center justify-center shrink-0">
-                      <span className="text-emerald-300 font-bold text-sm">ЕС</span>
-                    </div>
+                    <img src="/images/reviews/elena.svg" alt="" width={40} height={40} loading="lazy" className="w-10 h-10 rounded-full ring-1 ring-white/10 shrink-0" />
                     <div>
                       <p className="font-semibold text-sm">Елена С.</p>
                       <p className="text-gray-500 text-xs">Sales Director, Custom Dev</p>
@@ -857,7 +620,7 @@ function App() {
                   </svg>
                 </div>
                 <p className="font-bold text-sm sm:text-base mb-1">WhatsApp</p>
-                <p className="text-gray-400 text-xs sm:text-sm text-center break-all">@MargaritaShagotskaya</p>
+                <p className="text-gray-400 text-xs sm:text-sm text-center">+7 (953) 972-78-74</p>
               </a>
             </Reveal>
           </div>
@@ -921,14 +684,22 @@ function App() {
                       placeholder="Расскажите о вашей компании и задачах..."
                       className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 transition-all resize-none text-base" />
                   </div>
+                  <label className="flex items-start gap-3 cursor-pointer select-none">
+                    <input type="checkbox" required checked={formData.consent}
+                      onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
+                      className="mt-0.5 w-5 h-5 shrink-0 rounded accent-emerald-400 cursor-pointer" />
+                    <span className="text-gray-400 text-xs sm:text-sm leading-relaxed">
+                      Я даю{' '}
+                      <a href="/consent.html" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">согласие на&nbsp;обработку персональных данных</a>
+                      {' '}и&nbsp;ознакомлен(а) с&nbsp;
+                      <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">политикой конфиденциальности</a>
+                    </span>
+                  </label>
                   <button type="submit"
                     className="w-full relative group bg-gradient-to-r from-emerald-500 to-emerald-400 text-[#060b09] font-bold py-3.5 sm:py-4 rounded-xl text-base sm:text-lg transition-all duration-300 hover:shadow-xl hover:shadow-emerald-500/25 active:scale-[0.98] overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-amber-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     <span className="relative z-10">Отправить заявку →</span>
                   </button>
-                  <p className="text-center text-gray-500 text-[11px] sm:text-xs leading-relaxed">
-                    Нажимая кнопку, вы соглашаетесь с&nbsp;обработкой персональных данных
-                  </p>
                 </form>
               )}
             </div>
@@ -944,9 +715,10 @@ function App() {
             <span className="text-sm font-semibold text-gray-400">Маргарита</span>
             <span className="text-gray-600 text-sm hidden sm:inline">• B2B Content Strategist</span>
           </div>
-          <p className="text-gray-500 text-xs sm:text-sm text-center sm:text-right">
-            © 2026 Все права защищены.
-          </p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-5 text-gray-500 text-xs sm:text-sm text-center sm:text-right">
+            <a href="/privacy.html" className="hover:text-white transition-colors">Политика конфиденциальности</a>
+            <span>© 2026 Все права защищены.</span>
+          </div>
         </div>
       </footer>
     </div>
